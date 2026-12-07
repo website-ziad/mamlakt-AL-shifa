@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // بيانات التطبيق كلها (دكاترة، مرضى، حجوزات، شات...)
+    match /kingdom/state {
+      allow read, write: if true;
+    }
+    // الصور المبعوتة في الشات
+    match /media/{id} {
+      allow read: if true;
+      allow create: if request.resource.size < 1000000;
+      allow update, delete: if false;
+    }
+    // ربط رقم المريض المتحقق منه
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.e164 == request.auth.token.phone_number;
+      allow delete: if false;
+    }
+  }
+}
